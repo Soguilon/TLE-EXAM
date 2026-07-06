@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 7 TLE Quiz: ICT Sector</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #ffffff;
+    color: #000000;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 20px;
+    border: 2px solid #000000;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.4em;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+  .progress {
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 0.95em;
+  }
+  .question-box {
+    border: 1px solid #000000;
+    padding: 15px;
+    margin-bottom: 15px;
+    min-height: 60px;
+  }
+  .question-text {
+    font-size: 1.15em;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .options li {
+    border: 1px solid #000000;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .options li:hover {
+    background: #f0f0f0;
+  }
+  .options li.selected {
+    background: #000000;
+    color: #ffffff;
+  }
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    gap: 10px;
+  }
+  button {
+    font-family: inherit;
+    background: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-size: 1em;
+  }
+  button:hover:not(:disabled) {
+    background: #000000;
+    color: #ffffff;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .center-btn {
+    display: block;
+    margin: 20px auto 0 auto;
+  }
+  .results {
+    text-align: center;
+  }
+  .results h2 {
+    border-bottom: 2px solid #000000;
+    padding-bottom: 10px;
+  }
+  .score-line {
+    font-size: 1.3em;
+    margin: 10px 0;
+  }
+  .review-item {
+    border: 1px solid #000000;
+    padding: 10px;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+  .review-item.correct {
+    border-left: 6px solid #000000;
+  }
+  .review-item.incorrect {
+    border-left: 6px solid #000000;
+    background: #eeeeee;
+  }
+  .review-item p {
+    margin: 4px 0;
+  }
+  .label-correct::before {
+    content: "✔ ";
+  }
+  .label-incorrect::before {
+    content: "✘ ";
+  }
+  .hidden {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .container {
+      margin: 10px;
+      padding: 12px;
+    }
+    h1 {
+      font-size: 1.1em;
+    }
+    .question-text {
+      font-size: 1em;
+    }
+    button {
+      padding: 8px 12px;
+      font-size: 0.9em;
+    }
+    .nav-buttons {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Grade 7 TLE Quiz: ICT Sector</h1>
+
+  <div id="quizScreen">
+    <div class="progress" id="progressText"></div>
+    <div class="question-box">
+      <div class="question-text" id="questionText"></div>
+      <ul class="options" id="optionsList"></ul>
+    </div>
+    <div class="nav-buttons">
+      <button id="prevBtn">Previous</button>
+      <button id="nextBtn">Next</button>
+    </div>
+  </div>
+
+  <div id="resultsScreen" class="results hidden">
+    <h2>Tapos na ang Quiz</h2>
+    <div class="score-line" id="scoreLine"></div>
+    <div class="score-line" id="percentLine"></div>
+    <div id="reviewList"></div>
+    <button class="center-btn" id="restartBtn">Ulitin ang Quiz</button>
+  </div>
+</div>
+
+<script>
+// ---------- Question Bank (50 items) - Grade 7 TLE: ICT Sector ----------
+const questionBank = [
+  {
+    question: "Ano ang ICT?",
+    options: [
+      "Information and Communications Technology, ang konsepto ng modernong teknolohiya at pangunahing tagapagtulak ng progreso at inobasyon",
+      "Industrial and Construction Technology, ang pag-aaral ng gusali at imprastraktura",
+      "Internet and Computer Training, isang kursong pantech lamang",
+      "International Communications Team, isang samahan ng mga telecom company"
+    ],
+    correct: "Information and Communications Technology, ang konsepto ng modernong teknolohiya at pangunahing tagapagtulak ng progreso at inobasyon"
+  },
+  {
+    question: "Sa isang setting ng gobyerno, ang ICT ay itinuturing na:",
+    options: [
+      "Backbone ng modernong digital world",
+      "Isang hindi kailangang sektor",
+      "Sangay lamang ng agrikultura",
+      "Walang kinalaman sa ekonomiya ng bansa"
+    ],
+    correct: "Backbone ng modernong digital world"
+  },
+  {
+    question: "Ilan ang apat na sektor na tinatalakay sa TLE 7 textbook?",
+    options: ["4 (ICT, IA, AFA, FCS)", "3", "5", "6"],
+    correct: "4 (ICT, IA, AFA, FCS)"
+  },
+  {
+    question: "Ano ang ibig sabihin ng IA sa TLE?",
+    options: ["Industrial Arts", "Information Arts", "International Agriculture", "Interactive Applications"],
+    correct: "Industrial Arts"
+  },
+  {
+    question: "Ano ang ibig sabihin ng AFA sa TLE?",
+    options: ["Agriculture and Fishery Arts", "Automotive and Fishery Arts", "Agriculture and Food Analysis", "Arts and Fishery Association"],
+    correct: "Agriculture and Fishery Arts"
+  },
+  {
+    question: "Ano ang ibig sabihin ng FCS sa TLE?",
+    options: ["Family and Consumer Science", "Food and Consumer Safety", "Family and Career Studies", "Fishery and Consumer Science"],
+    correct: "Family and Consumer Science"
+  },
+  {
+    question: "Sino ang tinatawag na 'coders'?",
+    options: ["Computer Programmers", "Network Engineers", "Graphic Designers", "Telecom Technicians"],
+    correct: "Computer Programmers"
+  },
+  {
+    question: "Ano ang pangunahing trabaho ng isang computer programmer?",
+    options: [
+      "Isalin ang mga tagubilin ng tao sa wikang naiintindihan at maisasagawa ng makina",
+      "Ayusin ang mga de-koryenteng gamit sa bahay",
+      "Magturo ng agrikultura sa paaralan",
+      "Magtanim ng pananim sa bukid"
+    ],
+    correct: "Isalin ang mga tagubilin ng tao sa wikang naiintindihan at maisasagawa ng makina"
+  },
+  {
+    question: "Alin sa mga sumusunod ang HINDI programming language na binanggit sa teksto?",
+    options: ["Photoshop", "HTML", "Python", "JavaScript"],
+    correct: "Photoshop"
+  },
+  {
+    question: "Ano ang isa sa pinakamahalagang kasanayan na dapat taglayin ng computer programmer?",
+    options: ["Kakayahang mag-multitask nang epektibo", "Kakayahang magluto", "Kakayahang manahi", "Kakayahang mag-drawing lamang"],
+    correct: "Kakayahang mag-multitask nang epektibo"
+  },
+  {
+    question: "Alin sa mga sumusunod ang tech giant na binanggit sa teksto?",
+    options: ["Apple, Google, Microsoft", "Nike, Adidas, Puma", "McDonald's, KFC, Jollibee", "Toyota, Honda, Ford"],
+    correct: "Apple, Google, Microsoft"
+  },
+  {
+    question: "Alin sa mga sumusunod ang halimbawa ng negosyong maaaring simulan ng isang computer programmer?",
+    options: ["Mobile app development at game development", "Pagtitinda ng gulay sa palengke", "Pagpapagawa ng sapatos", "Pagseserbisyo ng plumbing"],
+    correct: "Mobile app development at game development"
+  },
+  {
+    question: "Ano ang pangunahing tinutukoy ng Computer System Servicing?",
+    options: [
+      "Teknikal na bahagi ng ICT at troubleshooting",
+      "Paglalaro ng video games",
+      "Pagtuturo ng sining sa paaralan",
+      "Pagluluto ng pagkain sa restawran"
+    ],
+    correct: "Teknikal na bahagi ng ICT at troubleshooting"
+  },
+  {
+    question: "Alin sa mga sumusunod ang propesyong kaugnay ng Computer System Servicing?",
+    options: ["Computer hardware technician at network engineer", "Fine artist", "Farmer", "Chef"],
+    correct: "Computer hardware technician at network engineer"
+  },
+  {
+    question: "Anong uri ng negosyo ang maaaring itayo ng isang computer system service technician?",
+    options: ["Computer repair shop", "Restaurant", "Clothing store", "Flower shop"],
+    correct: "Computer repair shop"
+  },
+  {
+    question: "Ano ang saklaw ng Visual Arts bilang isang sektor ng ICT?",
+    options: [
+      "Pagkamalikhain, artistikong talento, at craftsmanship",
+      "Pagbibigay ng internet access sa bahay",
+      "Pagbuo ng batas at regulasyon",
+      "Pagtatanim ng gulay sa bakuran"
+    ],
+    correct: "Pagkamalikhain, artistikong talento, at craftsmanship"
+  },
+  {
+    question: "Alin sa mga sumusunod ang kabilang sa 'visual artists'?",
+    options: ["Graphic designer, animator, photographer", "Telecom technician", "Network engineer", "Data analyst"],
+    correct: "Graphic designer, animator, photographer"
+  },
+  {
+    question: "Ano ang pangunahing tuon ng sektor ng Telecommunications?",
+    options: [
+      "Ang tuloy-tuloy na transmisyon ng impormasyon",
+      "Pagtatanim ng palay",
+      "Pagluluto ng pagkain",
+      "Pagbuo ng gusali"
+    ],
+    correct: "Ang tuloy-tuloy na transmisyon ng impormasyon"
+  },
+  {
+    question: "Sa anong mga porma ipinapadala ang datos sa telecommunications?",
+    options: [
+      "Text, audio/voice, multimedia content, at video",
+      "Tanging text lamang",
+      "Tanging larawan lamang",
+      "Wala sa mga nabanggit"
+    ],
+    correct: "Text, audio/voice, multimedia content, at video"
+  },
+  {
+    question: "Ano ang ibig sabihin ng IoT?",
+    options: ["Internet of Things", "Internet of Telecom", "Industry of Technology", "Information of Things"],
+    correct: "Internet of Things"
+  },
+  {
+    question: "Ano ang ibig sabihin ng BPO?",
+    options: ["Business Process Outsourcing", "Basic Program Operations", "Bureau of Public Order", "Business Program Office"],
+    correct: "Business Process Outsourcing"
+  },
+  {
+    question: "Kailan naging lalong mahalaga ang ICT sa larangan ng edukasyon?",
+    options: ["Noong panahon ng pandemya", "Noong dekada 1800s", "Hindi na kailanman naging mahalaga", "Sa hinaharap lamang"],
+    correct: "Noong panahon ng pandemya"
+  },
+  {
+    question: "Ano ang Nano Learning?",
+    options: [
+      "Pagkuha ng partikular na kasanayan gamit ang bite-sized na content",
+      "Malalim na pag-aaral sa loob ng maraming taon",
+      "Pag-aaral sa ibang bansa lamang",
+      "Pag-aaral tungkol sa agrikultura"
+    ],
+    correct: "Pagkuha ng partikular na kasanayan gamit ang bite-sized na content"
+  },
+  {
+    question: "Ano ang ibig sabihin ng AR/VR?",
+    options: [
+      "Augmented Reality at Virtual Reality",
+      "Automated Robotics at Virtual Resource",
+      "Advanced Reality at Video Recording",
+      "Artificial Reality at Virtual Robotics"
+    ],
+    correct: "Augmented Reality at Virtual Reality"
+  },
+  {
+    question: "Ano ang layunin ng Gamification sa edukasyon?",
+    options: [
+      "Gawing masaya at motivating ang pag-aaral gamit ang mga laro at puzzles",
+      "Gawing mas mahirap ang pagsusulit",
+      "Alisin ang mga guro sa paaralan",
+      "Bawasan ang oras ng klase"
+    ],
+    correct: "Gawing masaya at motivating ang pag-aaral gamit ang mga laro at puzzles"
+  },
+  {
+    question: "Ano ang Robot-assisted surgery?",
+    options: [
+      "Operasyong ginagabayan ng AI na nagbibigay ng mas mahusay na presisyon at kontrol",
+      "Operasyong ginagawa lamang ng mga estudyante",
+      "Operasyon nang walang anumang teknolohiya",
+      "Operasyong gamit lamang ang kamay"
+    ],
+    correct: "Operasyong ginagabayan ng AI na nagbibigay ng mas mahusay na presisyon at kontrol"
+  },
+  {
+    question: "Ano ang PCHRD?",
+    options: [
+      "Philippine Council for Health Research and Development",
+      "Philippine Council for Home Repair and Design",
+      "Public Committee for Health Regulation and Development",
+      "Philippine Center for Higher Research and Data"
+    ],
+    correct: "Philippine Council for Health Research and Development"
+  },
+  {
+    question: "Ano ang CGM?",
+    options: ["Continuous Glucose Monitor", "Central Government Monitor", "Computer Generated Model", "Cloud Gateway Manager"],
+    correct: "Continuous Glucose Monitor"
+  },
+  {
+    question: "Ano ang layunin ng blockchain technology sa larangan ng kalusugan?",
+    options: [
+      "Ligtas na pag-iimbak at pamamahala ng health records ng pasyente",
+      "Pagluluto ng pagkain sa ospital",
+      "Pagpapagawa ng gamot",
+      "Pagtuturo sa mga mag-aaral"
+    ],
+    correct: "Ligtas na pag-iimbak at pamamahala ng health records ng pasyente"
+  },
+  {
+    question: "Ano ang ibig sabihin ng IoMT?",
+    options: ["Internet of Medical Things", "Internet of Machine Technology", "Industry of Medical Training", "Internet of Money Transfer"],
+    correct: "Internet of Medical Things"
+  },
+  {
+    question: "Paano ginagamit ang GPS sa larangan ng kalusugan?",
+    options: [
+      "Para masubaybayan ang lokasyon ng mga pasyenteng may dementia o Alzheimer's",
+      "Para magluto ng pagkain",
+      "Para magturo ng aralin",
+      "Para gumawa ng bahay"
+    ],
+    correct: "Para masubaybayan ang lokasyon ng mga pasyenteng may dementia o Alzheimer's"
+  },
+  {
+    question: "Ano ang digital transformation (DX)?",
+    options: [
+      "Pag-angkop sa karanasan at inaasahan ng customer sa tulong ng teknolohiya",
+      "Pagbabago lamang ng kulay ng logo ng kompanya",
+      "Pagbabawas ng presyo ng produkto",
+      "Pagtatapon ng lumang makina"
+    ],
+    correct: "Pag-angkop sa karanasan at inaasahan ng customer sa tulong ng teknolohiya"
+  },
+  {
+    question: "Ano ang tawag sa sasakyang tumatakbo nang walang driver?",
+    options: ["Autonomous Vehicle", "Manual Vehicle", "Hybrid Vehicle", "Public Utility Vehicle"],
+    correct: "Autonomous Vehicle"
+  },
+  {
+    question: "Ano ang ibig sabihin ng ADAS?",
+    options: [
+      "Advanced Driver-Assistance Systems",
+      "Automated Driving Analysis System",
+      "Advanced Data Analytics Software",
+      "Automotive Design and Safety"
+    ],
+    correct: "Advanced Driver-Assistance Systems"
+  },
+  {
+    question: "Anong ahensya ang nagbibigay-diin na responsable pa rin ang human driver kahit may advanced ADAS features na ang sasakyan?",
+    options: [
+      "National Transport Safety Board (NTSB)",
+      "Department of Education",
+      "Philippine Council for Health Research and Development",
+      "World Health Organization"
+    ],
+    correct: "National Transport Safety Board (NTSB)"
+  },
+  {
+    question: "Ano ang ibig sabihin ng MaaS?",
+    options: ["Mobility as a Service", "Machines as a Service", "Money as a Service", "Marketing as a Service"],
+    correct: "Mobility as a Service"
+  },
+  {
+    question: "Saan ginagamit ang mga driving simulator para sa pagsasanay ng mga hinaharap na driver, ayon sa teksto?",
+    options: ["Glendale, Arizona", "Maynila, Pilipinas", "Tokyo, Japan", "London, England"],
+    correct: "Glendale, Arizona"
+  },
+  {
+    question: "Alin sa mga sumusunod ang ISANG bentahe ng mga teknolohikal na trend?",
+    options: [
+      "Guaranteed real-time and data-driven decision-making",
+      "Job displacement",
+      "Digital divide",
+      "Algorithm bias and fairness"
+    ],
+    correct: "Guaranteed real-time and data-driven decision-making"
+  },
+  {
+    question: "Alin sa mga sumusunod ang ISANG disbentaha ng mga teknolohikal na trend?",
+    options: [
+      "Cybersecurity and privacy concerns",
+      "Increased customer satisfaction",
+      "Cost-efficient services",
+      "Enhanced marketing automation"
+    ],
+    correct: "Cybersecurity and privacy concerns"
+  },
+  {
+    question: "Ano ang tinutukoy ng 'explainability and transparency' bilang isang hamon sa AI?",
+    options: [
+      "Isang isyu/hamon na kinakaharap ng AI",
+      "Isang uri ng negosyong ICT",
+      "Isang kagamitan sa bahay",
+      "Isang wikang programming"
+    ],
+    correct: "Isang isyu/hamon na kinakaharap ng AI"
+  },
+  {
+    question: "Ano ang nangyayari kapag may naganap na 'data breach'?",
+    options: [
+      "May nagnanakaw o kumukuha ng sensitibo/kumpidensyal na impormasyon mula sa sistema ng iba",
+      "May gumagawa ng bagong software para sa negosyo",
+      "May nagtuturo ng aralin sa mag-aaral",
+      "May naglalagay ng bagong hardware sa opisina"
+    ],
+    correct: "May nagnanakaw o kumukuha ng sensitibo/kumpidensyal na impormasyon mula sa sistema ng iba"
+  },
+  {
+    question: "Alin sa mga sumusunod ang HINDI kabilang sa mga hamon na kaugnay ng data breaches?",
+    options: [
+      "Guaranteed customer satisfaction",
+      "Cloud misconfiguration",
+      "Third-party attacks",
+      "Reputational damage"
+    ],
+    correct: "Guaranteed customer satisfaction"
+  },
+  {
+    question: "Ano ang malware?",
+    options: [
+      "Software tulad ng viruses, worms, Trojans, at ransomware na nakakasira ng sistema",
+      "Isang uri ng hardware para sa computer",
+      "Isang wastong programming language",
+      "Isang aparatong pangkalusugan"
+    ],
+    correct: "Software tulad ng viruses, worms, Trojans, at ransomware na nakakasira ng sistema"
+  },
+  {
+    question: "Ano ang tawag sa pagmamanipula sa mga tao para ibunyag ang sensitibong impormasyon o ikompromiso ang seguridad?",
+    options: ["Social Engineering", "Network Vulnerability", "Malware Infection", "Denial-of-Service Attack"],
+    correct: "Social Engineering"
+  },
+  {
+    question: "Ano ang ginagawa ng isang Denial-of-Service Attack?",
+    options: [
+      "Binabaha ng traffic o requests ang sistema para hindi ito magamit ng lehitimong user",
+      "Pinapaganda ang disenyo ng website",
+      "Pinapalakas ang koneksyon sa internet",
+      "Nagbibigay ng libreng software"
+    ],
+    correct: "Binabaha ng traffic o requests ang sistema para hindi ito magamit ng lehitimong user"
+  },
+  {
+    question: "Sino ang co-founder ng Microsoft na binanggit sa teksto?",
+    options: ["Bill Gates", "Steve Jobs", "Dado Banatao", "Dennis Uy"],
+    correct: "Bill Gates"
+  },
+  {
+    question: "Sino ang tinatawag na 'man behind Pixar and Toy Story'?",
+    options: ["Steve Jobs", "Bill Gates", "Dado Banatao", "Dennis Uy"],
+    correct: "Steve Jobs"
+  },
+  {
+    question: "Sinong Pilipinong inhenyero ang lumikha ng unang system logic chipset para sa IBM's PC-XT at PC-AT?",
+    options: ["Dado Banatao", "Bill Gates", "Steve Jobs", "Dennis Uy"],
+    correct: "Dado Banatao"
+  },
+  {
+    question: "Sino ang co-founder ng ComClark Network and Technology Corp. (na ngayon ay Converge ICT Solutions, Inc.)?",
+    options: ["Dennis Anthony H. Uy", "Bill Gates", "Steve Jobs", "Dado Banatao"],
+    correct: "Dennis Anthony H. Uy"
+  },
+  {
+    question: "Alin sa mga sumusunod ang halimbawa ng mahusay na katangian ng isang ICT entrepreneur?",
+    options: [
+      "Innovative, risk-taker, at tech-savvy",
+      "Iwasan ang anumang panganib sa lahat ng oras",
+      "Ayaw sa anumang pagbabago",
+      "Walang malasakit sa customer"
+    ],
+    correct: "Innovative, risk-taker, at tech-savvy"
+  }
+];
+
+// ---------- State ----------
+let quiz = [];
+let currentIndex = 0;
+let userAnswers = [];
+
+// ---------- Utility ----------
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz() {
+  const shuffledQuestions = shuffleArray(questionBank);
+  quiz = shuffledQuestions.map(q => {
+    return {
+      question: q.question,
+      options: shuffleArray(q.options),
+      correct: q.correct
+    };
+  });
+  userAnswers = new Array(quiz.length).fill(null);
+  currentIndex = 0;
+}
+
+// ---------- DOM Elements ----------
+const quizScreen = document.getElementById('quizScreen');
+const resultsScreen = document.getElementById('resultsScreen');
+const progressText = document.getElementById('progressText');
+const questionText = document.getElementById('questionText');
+const optionsList = document.getElementById('optionsList');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const scoreLine = document.getElementById('scoreLine');
+const percentLine = document.getElementById('percentLine');
+const reviewList = document.getElementById('reviewList');
+const restartBtn = document.getElementById('restartBtn');
+
+// ---------- Render ----------
+function renderQuestion() {
+  const q = quiz[currentIndex];
+  progressText.textContent = "Tanong " + (currentIndex + 1) + " sa " + quiz.length;
+  questionText.textContent = q.question;
+  optionsList.innerHTML = "";
+
+  q.options.forEach(opt => {
+    const li = document.createElement('li');
+    li.textContent = opt;
+    if (userAnswers[currentIndex] === opt) {
+      li.classList.add('selected');
+    }
+    li.addEventListener('click', () => {
+      userAnswers[currentIndex] = opt;
+      renderQuestion();
+    });
+    optionsList.appendChild(li);
+  });
+
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.textContent = (currentIndex === quiz.length - 1) ? "Tapos na" : "Susunod";
+}
+
+function showResults() {
+  quizScreen.classList.add('hidden');
+  resultsScreen.classList.remove('hidden');
+
+  let correctCount = 0;
+  reviewList.innerHTML = "";
+
+  quiz.forEach((q, i) => {
+    const userAns = userAnswers[i];
+    const isCorrect = userAns === q.correct;
+    if (isCorrect) correctCount++;
+
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isCorrect ? 'correct' : 'incorrect');
+
+    const qP = document.createElement('p');
+    qP.innerHTML = "<strong>T" + (i + 1) + ":</strong> " + q.question;
+    div.appendChild(qP);
+
+    const yourP = document.createElement('p');
+    yourP.className = isCorrect ? 'label-correct' : 'label-incorrect';
+    yourP.textContent = "Sagot mo: " + (userAns !== null ? userAns : "(walang sagot)");
+    div.appendChild(yourP);
+
+    if (!isCorrect) {
+      const corrP = document.createElement('p');
+      corrP.textContent = "Tamang sagot: " + q.correct;
+      div.appendChild(corrP);
+    }
+
+    reviewList.appendChild(div);
+  });
+
+  const percent = Math.round((correctCount / quiz.length) * 100);
+  scoreLine.textContent = "Nakuha mo ang " + correctCount + " sa " + quiz.length + " tanong.";
+  percentLine.textContent = "Marka: " + percent + "%";
+}
+
+// ---------- Navigation ----------
+prevBtn.addEventListener('click', () => {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (currentIndex < quiz.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+restartBtn.addEventListener('click', () => {
+  resultsScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  buildQuiz();
+  renderQuestion();
+});
+
+// ---------- Init ----------
+buildQuiz();
+renderQuestion();
+</script>
+
+</body>
+</html>
